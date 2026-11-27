@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Chitalka">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5fb0ff"/>
+      <stop offset="1" stop-color="#2f7de1"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#g)"/>
+  <path d="M30 28h68a14 14 0 0 1 14 14v34a14 14 0 0 1-14 14H62L40 108l4-18H30a14 14 0 0 1-14-14V42a14 14 0 0 1 14-14z" fill="#ffffff"/>
+  <rect x="36" y="46" width="56" height="8" rx="4" fill="#2f7de1"/>
+  <rect x="36" y="62" width="44" height="8" rx="4" fill="#4a9eff"/>
+  <rect x="36" y="78" width="30" height="8" rx="4" fill="#8cc4ff"/>
+</svg>

@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "Chitalka",
+  "version": "1.5.0",
+  "description": "Russian TTS: reads selected text, translates RU ↔ EN, recognizes text from the screen (OCR), and opens PDFs with selectable text.",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "activeTab", "offscreen", "tabs"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "host_permissions": ["https://translate.googleapis.com/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Chitalka",
+    "default_icon": {
+      "128": "assets/icon128.png"
+    }
+  },
+  "icons": {
+    "128": "assets/icon128.png"
+  },
+  "commands": {
+    "start-ocr": {
+      "suggested_key": {
+        "default": "Alt+O"
+      },
+      "description": "Translate selection or OCR: select an area on screen"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}

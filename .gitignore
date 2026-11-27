@@ -1,0 +1,12 @@
+# OS / editor noise
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# Local development and test artifacts
+_test/
+node_modules/
+.pnpm-store/
+*.log

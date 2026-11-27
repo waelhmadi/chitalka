@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chitalka — PDF</title>
+  <link rel="stylesheet" href="pdf-viewer.css">
+</head>
+<body>
+  <header class="toolbar">
+    <div class="toolbar-group toolbar-left">
+      <span class="pdf-mark" aria-hidden="true">C</span>
+      <span class="pdf-title" id="pdfTitle">PDF</span>
+    </div>
+
+    <div class="toolbar-group toolbar-center">
+      <button id="prevPage" class="tool-btn" type="button" title="Previous page" aria-label="Previous page" disabled>‹</button>
+      <label class="page-jump">
+        <span class="sr-only">Page number</span>
+        <input id="pageInput" type="number" min="1" value="1" disabled>
+      </label>
+      <span class="page-total">/ <span id="pageCount">0</span></span>
+      <button id="nextPage" class="tool-btn" type="button" title="Next page" aria-label="Next page" disabled>›</button>
+    </div>
+
+    <div class="toolbar-group toolbar-right">
+      <button id="zoomOut" class="tool-btn" type="button" title="Zoom out" aria-label="Zoom out" disabled>−</button>
+      <span id="zoomValue" class="zoom-value">100%</span>
+      <button id="zoomIn" class="tool-btn" type="button" title="Zoom in" aria-label="Zoom in" disabled>+</button>
+      <button id="fitWidth" class="tool-btn tool-text" type="button" title="Fit page to window width" disabled>Fit</button>
+      <label class="tool-btn tool-text file-label" for="fileInput" title="Open a PDF file from your computer">
+        📂 File
+        <input id="fileInput" type="file" accept="application/pdf,.pdf" hidden>
+      </label>
+    </div>
+  </header>
+
+  <main class="viewer" id="viewer" aria-label="PDF pages"></main>
+
+  <div class="overlay" id="overlay" hidden>
+    <div class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
+      <div class="overlay-icon" id="overlayIcon" aria-hidden="true">📄</div>
+      <h1 id="overlayTitle">Open PDF</h1>
+      <p id="overlayText">Drag a PDF file into this window or click “File” in the toolbar above.</p>
+      <button id="overlayAction" class="btn primary" type="button" hidden>Choose file</button>
+    </div>
+  </div>
+
+  <div class="drop-hint" id="dropHint" hidden>Drop the PDF to open it</div>
+
+  <script type="module" src="pdf-viewer.js"></script>
+  <!-- Reuses the floating “Listen” / “Translate” pill on the PDF text layer. -->
+  <script src="content.js"></script>
+</body>
+</html>

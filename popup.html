@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chitalka</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 128 128" role="img" aria-label="Chitalka">
+            <defs>
+              <linearGradient id="logoGradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#5fb0ff"></stop>
+                <stop offset="1" stop-color="#2f7de1"></stop>
+              </linearGradient>
+            </defs>
+            <rect width="128" height="128" rx="28" fill="url(#logoGradient)"></rect>
+            <path d="M30 28h68a14 14 0 0 1 14 14v34a14 14 0 0 1-14 14H62L40 108l4-18H30a14 14 0 0 1-14-14V42a14 14 0 0 1 14-14z" fill="#ffffff"></path>
+            <rect x="36" y="46" width="56" height="8" rx="4" fill="#2f7de1"></rect>
+            <rect x="36" y="62" width="44" height="8" rx="4" fill="#4a9eff"></rect>
+            <rect x="36" y="78" width="30" height="8" rx="4" fill="#8cc4ff"></rect>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>Chitalka</h1>
+          <p>Russian TTS · OCR · Translate</p>
+        </div>
+      </div>
+      <button id="themeBtn" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Modes">
+      <button class="tab is-active" id="tab-read" type="button" role="tab" aria-selected="true" aria-controls="panel-read" data-tab="read">Read</button>
+      <button class="tab" id="tab-translate" type="button" role="tab" aria-selected="false" aria-controls="panel-translate" data-tab="translate" tabindex="-1">Translate</button>
+      <button class="tab" id="tab-ocr" type="button" role="tab" aria-selected="false" aria-controls="panel-ocr" data-tab="ocr" tabindex="-1">OCR</button>
+    </nav>
+
+    <main class="panels">
+      <section class="panel is-active" id="panel-read" role="tabpanel" aria-labelledby="tab-read">
+        <div class="card">
+          <div class="field-head">
+            <label class="field-label" for="rate">Reading speed</label>
+            <span class="value" id="rateValue">1.0×</span>
+          </div>
+          <input id="rate" class="range" type="range" min="0.5" max="2" step="0.1" value="1">
+          <div class="range-scale"><span>0.5×</span><span>1×</span><span>2×</span></div>
+        </div>
+
+        <div class="card">
+          <label class="field-label" for="voiceSelect">Voice</label>
+          <select id="voiceSelect" class="select"></select>
+          <p class="hint" id="voiceHint">Loading voices…</p>
+        </div>
+
+        <div class="card">
+          <label class="field-label" for="previewText">Test voice</label>
+          <textarea id="previewText" class="textarea" rows="2" placeholder="Type text to test…">Russian voices sound natural and clear.</textarea>
+          <div class="row">
+            <button id="previewBtn" class="btn btn-primary" type="button">▶ Listen</button>
+            <button id="previewStopBtn" class="btn btn-ghost" type="button">⏹ Stop</button>
+          </div>
+          <p class="status" id="readStatus" role="status"></p>
+        </div>
+
+        <div class="card">
+          <div class="field-head">
+            <span class="field-label">PDF</span>
+            <span class="chip chip-accent" id="pdfBadge">checking…</span>
+          </div>
+          <p class="hint" id="pdfHint">Open a PDF in Chrome, then launch it in Chitalka.</p>
+          <button id="openPdfBtn" class="btn btn-ghost btn-block" type="button" disabled>📄 Open PDF in Chitalka</button>
+          <div class="row">
+            <input id="pdfUrlInput" class="input grow" type="url" placeholder="or paste a PDF link" spellcheck="false">
+            <button id="openPdfUrlBtn" class="btn btn-ghost" type="button">Open</button>
+          </div>
+          <p class="status" id="pdfStatus" role="status"></p>
+        </div>
+
+        <p class="note">Select text on a page — the “Listen” button appears.</p>
+        <p class="note"><kbd>Alt</kbd> + <kbd>O</kbd> — translate selection / OCR</p>
+      </section>
+
+      <section class="panel" id="panel-translate" role="tabpanel" aria-labelledby="tab-translate" aria-hidden="true">
+        <div class="chips">
+          <span class="chip chip-accent" id="dirChip">Auto → RU</span>
+          <span class="chip">Google Translate</span>
+        </div>
+
+        <label class="sr-only" for="srcText">Text to translate</label>
+        <textarea id="srcText" class="textarea" rows="5" placeholder="Type or paste text…" spellcheck="false"></textarea>
+
+        <div class="swap-row">
+          <span class="rule" aria-hidden="true"></span>
+          <button id="swapBtn" class="icon-btn" type="button" title="Swap direction" aria-label="Swap translation direction">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"></path>
+            </svg>
+          </button>
+          <span class="rule" aria-hidden="true"></span>
+        </div>
+
+        <label class="sr-only" for="dstText">Translation</label>
+        <textarea id="dstText" class="textarea result" rows="5" placeholder="The translation will appear here…" readonly spellcheck="false"></textarea>
+
+        <p class="status" id="transStatus" role="status"></p>
+        <button id="translateBtn" class="btn btn-primary btn-block" type="button">Translate</button>
+
+        <div class="row wrap">
+          <button id="speakTransBtn" class="btn btn-ghost" type="button">🔊 Speak</button>
+          <button id="copyTransBtn" class="btn btn-ghost" type="button">📋 Copy</button>
+          <button id="clearTransBtn" class="btn btn-ghost" type="button">↺ Clear</button>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-ocr" role="tabpanel" aria-labelledby="tab-ocr" aria-hidden="true">
+        <button id="ocrBtn" class="btn btn-primary btn-block btn-hero" type="button">
+          <span aria-hidden="true">📷</span> Select an area on screen
+        </button>
+        <p class="note">Click the button, then drag a rectangle over the page. <kbd>Esc</kbd> — cancel.</p>
+
+        <label class="field-label" for="ocrText">Last recognized text</label>
+        <textarea id="ocrText" class="textarea" rows="6" placeholder="Recognized text will appear here…" spellcheck="false"></textarea>
+
+        <div class="row wrap">
+          <button id="ocrTranslateBtn" class="btn btn-ghost" type="button">🌐 Translate</button>
+          <button id="ocrSpeakBtn" class="btn btn-ghost" type="button">🔊 Speak</button>
+          <button id="ocrCopyBtn" class="btn btn-ghost" type="button">📋 Copy</button>
+        </div>
+
+        <p class="status" id="ocrStatus" role="status"></p>
+        <p class="note">OCR needs the Tesseract files in the tesseract/ folder (see README).</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span class="footer-status" id="status">Loading voices…</span>
+      <span class="version">v1.5.0</span>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
