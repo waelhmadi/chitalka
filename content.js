@@ -164,11 +164,13 @@
   let ocr = null;
   let resultCard = null;
   let cardSeq = 0;
+  let ruTarget = 'en';            // 'en' | 'zh-CN' — target for Russian source
 
   /* ───────── EXTENDED: popup settings (rate + preferred voice) ───────── */
   try {
-    chrome.storage.sync.get({ preferredVoice: '' }, data => {
+    chrome.storage.sync.get({ preferredVoice: '', ruTarget: 'en' }, data => {
       if (data && typeof data.preferredVoice === 'string') preferredVoiceName = data.preferredVoice;
+      if (data && data.ruTarget === 'zh-CN') ruTarget = 'zh-CN';
     });
   } catch (err) { /* storage may be unavailable in some contexts — ignore */ }
 
@@ -177,6 +179,9 @@
       if (area !== 'sync') return;
       if (changes.preferredVoice) {
         preferredVoiceName = changes.preferredVoice.newValue || '';
+      }
+      if (changes.ruTarget) {
+        ruTarget = changes.ruTarget.newValue === 'zh-CN' ? 'zh-CN' : 'en';
       }
       if (changes.rate) {
         // EXTENDED: keep the pill slider in step with the popup slider.
@@ -450,6 +455,21 @@
     return 'Operation failed: ' + raw;
   }
 
+  function targetLangFor(text) {
+    if (!/[а-яё]/i.test(text)) return 'ru';
+    return ruTarget === 'zh-CN' ? 'zh-CN' : 'en';
+  }
+
+  function speechLangFor(target) {
+    if (target === 'zh-CN') return 'zh-CN';
+    return target === 'en' ? 'en-US' : 'ru-RU';
+  }
+
+  function targetBadge(target) {
+    if (target === 'zh-CN') return 'RU → ZH';
+    return target === 'en' ? 'RU → EN' : 'EN → RU';
+  }
+
   async function translateSelection() {
     if (!currentText) return;
     const source = currentText;
@@ -466,14 +486,18 @@
     ui.btnSpeakTrans.disabled = true;
 
     try {
-      const response = await sendMessage({ type: 'translate', text: source });
+      const response = await sendMessage({
+        type: 'translate',
+        text: source,
+        targetLang: targetLangFor(source),
+      });
       if (seq !== transSeq) return;
       if (!response || !response.ok) {
         throw new Error((response && response.error) || 'The translation service did not respond.');
       }
 
       translatedText = String(response.text || '').trim();
-      transLang = response.target === 'en' ? 'en-US' : 'ru-RU';
+      transLang = speechLangFor(response.target);
       ui.transText.textContent = translatedText || 'The translator returned no text.';
       ui.transText.classList.toggle('error', !translatedText);
       ui.btnCopy.disabled = !translatedText;
@@ -813,7 +837,11 @@
     setCardStatus(card, '');
 
     try {
-      const response = await sendMessage({ type: 'translate', text });
+      const response = await sendMessage({
+        type: 'translate',
+        text,
+        targetLang: targetLangFor(text),
+      });
       if (seq !== cardSeq) return;
       if (!response || !response.ok) {
         throw new Error((response && response.error) || 'The translation service did not respond.');
@@ -825,7 +853,7 @@
       card.translation.className = 'translation';
       card.translation.textContent = translated;
       card.translationText = translated;
-      card.badge.textContent = response.target === 'en' ? 'RU → EN' : 'EN → RU';
+      card.badge.textContent = targetBadge(response.target);
       card.copyBtn.disabled = false;
     } catch (err) {
       if (seq !== cardSeq) return;

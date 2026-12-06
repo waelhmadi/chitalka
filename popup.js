@@ -42,6 +42,7 @@ let rate = 1;
 let theme = 'dark';
 let target = 'ru';
 let manualTarget = false;
+let ruTarget = 'en';          // 'en' | 'zh-CN'
 let speakSeq = 0;
 
 /* ───────────────────────── storage helpers ───────────────────────── */
@@ -151,7 +152,19 @@ async function copyText(text) {
 }
 
 function detectTarget(text) {
-  return /[а-яё]/i.test(text) ? 'en' : 'ru';
+  if (!/[а-яё]/i.test(text)) return 'ru';
+  return ruTarget === 'zh-CN' ? 'zh-CN' : 'en';
+}
+
+function targetLabel(value) {
+  if (value === 'zh-CN') return 'ZH';
+  if (value === 'en') return 'EN';
+  return 'RU';
+}
+
+function targetBadge(value) {
+  if (value === 'zh-CN') return 'RU → ZH';
+  return value === 'en' ? 'RU → EN' : 'EN → RU';
 }
 
 /* ───────────────────────── speech ───────────────────────── */
@@ -439,8 +452,36 @@ const dstText = $('dstText');
 const transStatus = $('transStatus');
 
 function updateChip() {
-  $('dirChip').textContent = 'Auto → ' + target.toUpperCase();
+  $('dirChip').textContent = 'Auto → ' + targetLabel(target);
 }
+
+function renderRuTargetButtons() {
+  const en = $('ruTargetEn');
+  const zh = $('ruTargetZh');
+  const isZh = ruTarget === 'zh-CN';
+  en.classList.toggle('is-active', !isZh);
+  zh.classList.toggle('is-active', isZh);
+  en.setAttribute('aria-pressed', String(!isZh));
+  zh.setAttribute('aria-pressed', String(isZh));
+}
+
+function setRuTarget(value) {
+  ruTarget = value === 'zh-CN' ? 'zh-CN' : 'en';
+  manualTarget = false;
+  renderRuTargetButtons();
+  syncSet({ ruTarget });
+  target = detectTarget(srcText.value);
+  updateChip();
+  setStatus(
+    transStatus,
+    ruTarget === 'zh-CN'
+      ? 'Russian text will be translated to Chinese (Simplified).'
+      : 'Russian text will be translated to English.'
+  );
+}
+
+$('ruTargetEn').addEventListener('click', () => setRuTarget('en'));
+$('ruTargetZh').addEventListener('click', () => setRuTarget('zh-CN'));
 
 srcText.addEventListener('input', () => {
   if (!manualTarget) {
@@ -467,14 +508,14 @@ async function translateCurrent() {
     const response = await sendMessage({
       type: 'translate',
       text,
-      targetLang: manualTarget ? target : undefined,
+      targetLang: manualTarget ? target : detectTarget(text),
     });
     if (!response || !response.ok) {
       throw new Error((response && response.error) || 'Translation failed.');
     }
 
     dstText.value = response.text;
-    target = response.target === 'en' ? 'en' : 'ru';
+    target = response.target === 'zh-CN' ? 'zh-CN' : response.target === 'en' ? 'en' : 'ru';
     updateChip();
 
     await localSet({
@@ -483,7 +524,7 @@ async function translateCurrent() {
       lastTarget: target,
     });
 
-    setStatus(transStatus, `Done · ${target === 'en' ? 'RU → EN' : 'EN → RU'}`);
+    setStatus(transStatus, `Done · ${targetBadge(target)}`);
   } catch (err) {
     setStatus(transStatus, humanError(err), true);
   } finally {
@@ -515,7 +556,11 @@ $('speakTransBtn').addEventListener('click', () => {
     return;
   }
 
-  const lang = target === 'en' ? 'en-US' : 'ru-RU';
+  const lang = target === 'zh-CN' ? 'zh-CN' : target === 'en' ? 'en-US' : 'ru-RU';
+  if (!chosenVoice(lang)) {
+    setStatus(transStatus, 'No voice is installed for this language.', true);
+    return;
+  }
   if (!speakText(text, lang)) {
     setStatus(transStatus, 'Speech is unavailable.', true);
     return;
@@ -760,6 +805,14 @@ chrome.storage.onChanged.addListener((changes, area) => {
       if (voices.length) renderVoices();
       else updateFooter();
     }
+    if (changes.ruTarget) {
+      ruTarget = changes.ruTarget.newValue === 'zh-CN' ? 'zh-CN' : 'en';
+      renderRuTargetButtons();
+      if (!manualTarget) {
+        target = detectTarget(srcText.value);
+        updateChip();
+      }
+    }
   }
 
   if (area === 'local' && changes.lastOcr && document.activeElement !== ocrText) {
@@ -775,10 +828,12 @@ window.addEventListener('unload', stopSpeaking);
 /* ───────────────────────── init ───────────────────────── */
 
 (async function init() {
-  const sync = await syncGet({ rate: 1, theme: 'dark', preferredVoice: '' });
+  const sync = await syncGet({ rate: 1, theme: 'dark', preferredVoice: '', ruTarget: 'en' });
   setRate(sync.rate);
   applyTheme(sync.theme, false);
   preferredVoice = typeof sync.preferredVoice === 'string' ? sync.preferredVoice : '';
+  ruTarget = sync.ruTarget === 'zh-CN' ? 'zh-CN' : 'en';
+  renderRuTargetButtons();
 
   const local = await localGet({
     lastSource: '',
@@ -790,10 +845,11 @@ window.addEventListener('unload', stopSpeaking);
   srcText.value = typeof local.lastSource === 'string' ? local.lastSource : '';
   dstText.value = typeof local.lastTranslation === 'string' ? local.lastTranslation : '';
 
-  const storedTarget = local.lastTarget === 'en' ? 'en' : 'ru';
   const automatic = detectTarget(srcText.value);
-  manualTarget = Boolean(srcText.value.trim() && storedTarget !== automatic);
-  target = manualTarget ? storedTarget : automatic;
+  // The saved result is shown, but the next translation follows the current
+  // Russian-to preference instead of a stale manual direction.
+  manualTarget = false;
+  target = automatic;
   updateChip();
 
   ocrText.value = typeof local.lastOcr === 'string' ? local.lastOcr : '';

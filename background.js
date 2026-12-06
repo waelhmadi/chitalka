@@ -160,9 +160,23 @@ async function handleCrop(message) {
 
 /* ───────────────────────── translation ───────────────────────── */
 
-function pickTarget(text, requestedTarget) {
-  if (requestedTarget === 'ru' || requestedTarget === 'en') return requestedTarget;
-  return /[а-яё]/i.test(text) ? 'en' : 'ru';
+function normalizeTarget(value) {
+  const target = String(value || '').toLowerCase();
+  if (target === 'en' || target === 'ru') return target;
+  if (target === 'zh-cn' || target === 'zh' || target === 'zh-hans') return 'zh-CN';
+  return '';
+}
+
+async function resolveTarget(text, requestedTarget) {
+  const explicit = normalizeTarget(requestedTarget);
+  if (explicit) return explicit;
+  if (!/[а-яё]/i.test(text)) return 'ru';
+  try {
+    const settings = await chrome.storage.sync.get({ ruTarget: 'en' });
+    return normalizeTarget(settings.ruTarget) || 'en';
+  } catch (err) {
+    return 'en';
+  }
 }
 
 async function translateText(text, requestedTarget) {
@@ -174,7 +188,7 @@ async function translateText(text, requestedTarget) {
     );
   }
 
-  const target = pickTarget(source, requestedTarget);
+  const target = await resolveTarget(source, requestedTarget);
   const url =
     `${TRANSLATE_ENDPOINT}?client=gtx&sl=auto&tl=${target}&dt=t&q=` +
     encodeURIComponent(source);

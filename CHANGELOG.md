@@ -1,5 +1,24 @@
 # CHANGELOG — Chitalka
 
+## 1.6.0 — Russian → Chinese (Simplified)
+
+- Added a **Russian to** target picker on the Translate tab: **English** or
+  **Chinese (Simplified)**. The choice is saved as `ruTarget` in
+  `chrome.storage.sync` and applies everywhere:
+  - the Translate tab,
+  - the Alt+O quick-translation card,
+  - the OCR translation card,
+  - the pill's Translate view,
+  - the PDF viewer.
+- `background.js` now accepts `zh-CN` as a target and normalizes `zh` /
+  `zh-CN`. Automatic fallback reads `ruTarget` when the caller does not send an
+  explicit target.
+- Chinese translations use the `zh-CN` voice for playback in the popup. If no
+  Chinese voice is installed, the popup shows a clear message instead of
+  silently using the wrong voice.
+- Direction badges now show `RU → ZH` for Chinese.
+- Version bumped to 1.6.0.
+
 ## 1.5.0 — “Select again” on the translation card
 
 - Added a **📷 Select again** button to the inline card. It closes the card and

@@ -1,9 +1,9 @@
 # Chitalka
 
-Russian TTS, RU ↔ EN translation, screen OCR, and a PDF reader with selectable
-text — all in one Chrome extension (Manifest V3). The reading engine comes from
-the working `ru-read-aloud` extension; OCR, translation, quick translation, and
-the PDF viewer are built around it.
+Russian TTS, RU ↔ EN and RU → ZH translation, screen OCR, and a PDF reader with
+selectable text — all in one Chrome extension (Manifest V3). The reading engine
+comes from the working `ru-read-aloud` extension; OCR, translation, quick
+translation, and the PDF viewer are built around it.
 
 ## Features
 
@@ -11,10 +11,11 @@ the PDF viewer are built around it.
   Russian voice ranking (neural/online voices preferred), and a 0.5×–2× speed
   slider shared with the popup.
 - **Quick translation with Alt+O** — select text, press Alt+O, and an inline
-  card shows the RU ↔ EN translation immediately. No popup opens.
+  card shows the translation immediately. No popup opens.
 - **OCR with Alt+O (no selection)** — drag a rectangle over the screen; the
   recognized text is translated into the same inline card.
-- **Translate tab** — two text areas, `⇅` direction switch, speak/copy/clear.
+- **Translate tab** — two text areas, `⇅` direction switch, speak/copy/clear,
+  and a **Russian to: English / Chinese (Simplified)** target picker.
 - **PDF** — Chrome's built-in viewer cannot run extensions, so Chitalka opens
   PDFs in its own PDF.js reader where text is selectable and the same
   Listen/Translate pill works.
@@ -109,7 +110,8 @@ content.js / popup.js
       → data[0].map(segment => segment[0]).join('')
 ```
 
-The target is detected automatically: Cyrillic source → English, otherwise
+The target is detected automatically: Russian source → the **Russian to** target
+chosen in the popup (English by default, or Chinese Simplified), otherwise
 Russian. The service worker parses the JSON and returns a plain string, which
 avoids CORS problems in content scripts.
 
@@ -158,6 +160,7 @@ viewer, without any permission prompt.
 | `rate` | `chrome.storage.sync` | speech speed, shared by pill, card, popup |
 | `theme` | `chrome.storage.sync` | dark/light popup theme |
 | `preferredVoice` | `chrome.storage.sync` | selected voice, shared with `content.js` |
+| `ruTarget` | `chrome.storage.sync` | Russian target: `en` or `zh-CN` |
 | `lastOcr` | `chrome.storage.local` | last recognized text, shown in the OCR tab |
 | `lastSource` | `chrome.storage.local` | last text in the Translate tab |
 | `lastTranslation` | `chrome.storage.local` | last translation result |
@@ -295,7 +298,7 @@ the best one is marked `★`.
 2. Press **Alt+O**.
 3. A card appears in the bottom-right corner:
    - translation in large text, the original under **Original**;
-   - direction badge (`RU → EN` / `EN → RU`);
+   - direction badge (`RU → EN`, `RU → ZH`, or `EN → RU`);
    - **🔊 Speak original** — reads the source text, not the translation;
    - **Speed** slider (0.5×–2×) — same `rate` setting as the pill and popup;
    - **📋 Copy** — copies the translation;
@@ -337,8 +340,9 @@ the password.
 ### Popup
 
 - **Read** — speed, voice, voice test, PDF card.
-- **Translate** — source and result, `⇅`, Translate/Speak/Copy/Clear. The last
-  source, translation, and direction are saved.
+- **Translate** — source and result, `⇅`, **Russian to: English / Chinese
+  (Simplified)**, Translate/Speak/Copy/Clear. The last source, translation, and
+  direction are saved.
 - **OCR** — runs the same OCR flow; last recognized text is editable.
 - **Theme** — sun/moon in the header, saved in `chrome.storage.sync`.
 - Footer shows the current voice and `online/local`.
@@ -390,6 +394,12 @@ Reload the extension on `chrome://extensions` and reopen the popup.
 **No Russian voice**
 Install a Russian voice (see above). The popup footer shows the current voice;
 the list groups voices by language and marks the best Russian one with `★`.
+
+**No Chinese voice**
+Chinese translations can still be copied, but **Speak** needs a `zh-CN` voice
+installed in the OS. Windows: Settings → Time & language → Language & region →
+Chinese (Simplified) → Language options → Speech. macOS: System Settings →
+Accessibility → Spoken Content → Manage Voices → Chinese. Restart Chrome.
 
 **Translation: “Cannot reach Google Translate”**
 Internet access to `translate.googleapis.com` is required (corporate networks
