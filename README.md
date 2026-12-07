@@ -21,6 +21,9 @@ translation, and the PDF viewer are built around it.
   Listen/Translate pill works.
 - **Popup 360×520** — Read / Translate / OCR tabs, dark/light theme, voice
   picker, voice test, and the last OCR result.
+- **Master on/off switch** — disable the pill, Alt+O, OCR, translation, and PDF
+  launcher without uninstalling the extension. Turning it back on takes effect
+  in open tabs immediately.
 - Works in `<textarea>` and text `<input>`; Esc stops speech.
 - No remote scripts: Tesseract and PDF.js are local. The only network calls are
   Google Translate and downloading a PDF you explicitly open.
@@ -161,6 +164,7 @@ viewer, without any permission prompt.
 | `theme` | `chrome.storage.sync` | dark/light popup theme |
 | `preferredVoice` | `chrome.storage.sync` | selected voice, shared with `content.js` |
 | `ruTarget` | `chrome.storage.sync` | Russian target: `en` or `zh-CN` |
+| `enabled` | `chrome.storage.sync` | master on/off switch, default `true` |
 | `lastOcr` | `chrome.storage.local` | last recognized text, shown in the OCR tab |
 | `lastSource` | `chrome.storage.local` | last text in the Translate tab |
 | `lastTranslation` | `chrome.storage.local` | last translation result |
@@ -345,7 +349,20 @@ the password.
   direction are saved.
 - **OCR** — runs the same OCR flow; last recognized text is editable.
 - **Theme** — sun/moon in the header, saved in `chrome.storage.sync`.
+- **Power switch** — the switch above the tabs. When off, the tabs and panels
+  are inert and dimmed, and all page/background behaviour is disabled.
 - Footer shows the current voice and `online/local`.
+
+### Power switch
+
+The switch at the top of the popup turns the whole extension on or off.
+
+- **Off** — no pill on selection, Alt+O does nothing, OCR is refused, translation
+  is refused, and the PDF launcher is unavailable. Any open card, OCR overlay,
+  or speech is closed/stopped.
+- **On** — works again immediately in already-open tabs; no F5 needed.
+- The choice is saved in `chrome.storage.sync.enabled`, so it survives a browser
+  restart.
 
 ## Shortcuts
 
@@ -387,6 +404,10 @@ Chrome system pages are closed to extensions. Open a regular website.
 
 **“The content script is not responding”**
 The page was open before install/update. Press F5.
+
+**Nothing happens when selecting text or pressing Alt+O**
+Open the popup and check the **power switch** above the tabs. If it is off,
+turn it on. No page refresh is needed.
 
 **“The background script is not responding”**
 Reload the extension on `chrome://extensions` and reopen the popup.

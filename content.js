@@ -165,18 +165,21 @@
   let resultCard = null;
   let cardSeq = 0;
   let ruTarget = 'en';            // 'en' | 'zh-CN' — target for Russian source
+  let enabled = true;             // master switch from the popup
 
   /* ───────── EXTENDED: popup settings (rate + preferred voice) ───────── */
   try {
-    chrome.storage.sync.get({ preferredVoice: '', ruTarget: 'en' }, data => {
+    chrome.storage.sync.get({ preferredVoice: '', ruTarget: 'en', enabled: true }, data => {
       if (data && typeof data.preferredVoice === 'string') preferredVoiceName = data.preferredVoice;
       if (data && data.ruTarget === 'zh-CN') ruTarget = 'zh-CN';
+      if (data && data.enabled === false) setEnabled(false);
     });
   } catch (err) { /* storage may be unavailable in some contexts — ignore */ }
 
   try {
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'sync') return;
+      if (changes.enabled) setEnabled(changes.enabled.newValue !== false);
       if (changes.preferredVoice) {
         preferredVoiceName = changes.preferredVoice.newValue || '';
       }
@@ -471,7 +474,7 @@
   }
 
   async function translateSelection() {
-    if (!currentText) return;
+    if (!enabled || !currentText) return;
     const source = currentText;
     const seq = ++transSeq;
     translatedText = '';
@@ -814,6 +817,7 @@
   }
 
   async function openTranslationCard(source) {
+    if (!enabled) return;
     const text = String(source || '').trim();
     if (!text) return;
 
@@ -893,6 +897,7 @@
   }
 
   function startOcr(image) {
+    if (!enabled) return;
     if (ocr) closeOcr();
     stop();
     hideButton(true);
@@ -1029,6 +1034,20 @@
     ocr = null;
   }
 
+  function setEnabled(next) {
+    const value = next !== false;
+    if (enabled === value) return;
+    enabled = value;
+    if (!enabled) {
+      transSeq++;
+      stop();
+      hideButton(true);
+      hideToast();
+      closeResultCard();
+      closeOcr();
+    }
+  }
+
   function insertIntoFocusedField(text) {
     const el = document.activeElement;
     if (!el) return false;
@@ -1084,6 +1103,7 @@
         showToast('⚠️ No text found — try selecting a tighter area.', 3500);
         return;
       }
+      if (!enabled) return;
 
       // EXTENDED: recognize → translate → show the inline card. No popup.
       insertIntoFocusedField(text);
@@ -1132,6 +1152,7 @@
   }
 
   function evaluateSelection() {
+    if (!enabled) { hideButton(true); return; }
     const info = selectionFromEditable() || selectionFromPage();
     if (!info) { hideButton(); return; }
     currentText = info.text;
@@ -1146,17 +1167,20 @@
 
   /* ───────────────────────── Triggers ───────────────────────── */
   document.addEventListener('mouseup', e => {
+    if (!enabled) return;
     if (isUIEvent(e)) return;
     if (ocr) return;                           // EXTENDED: dragging the OCR box is not a selection
     setTimeout(evaluateSelection, 0);          // after the browser finalises the selection
   }, true);
 
   document.addEventListener('mousedown', e => {
+    if (!enabled) return;
     if (isUIEvent(e)) return;
     hideButton();
   }, true);
 
   document.addEventListener('keyup', e => {
+    if (!enabled) return;
     const key = e.key || '';
     if (key === 'Escape') {
       // EXTENDED: Esc cancels OCR selection before it stops speech.
@@ -1184,6 +1208,10 @@
 
       // EXTENDED: Alt+O with selected text translates it immediately.
       if (message.type === 'quick-translate-selection') {
+        if (!enabled) {
+          sendResponse({ handled: false, disabled: true });
+          return undefined;
+        }
         if (window.top !== window) {
           sendResponse({ handled: false });
           return undefined;
@@ -1201,6 +1229,10 @@
       }
 
       if (message.type !== 'ocr:show-overlay') return undefined;
+      if (!enabled) {
+        sendResponse({ ok: false, error: 'Chitalka is turned off.' });
+        return undefined;
+      }
       if (window.top !== window) {
         sendResponse({ ok: false, error: 'The overlay is only drawn in the main frame.' });
         return undefined;

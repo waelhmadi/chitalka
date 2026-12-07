@@ -41,13 +41,23 @@
       </button>
     </header>
 
-    <nav class="tabs" role="tablist" aria-label="Modes">
+    <div class="power-bar">
+      <div class="power-state">
+        <span class="power-dot" aria-hidden="true"></span>
+        <span id="powerText" aria-live="polite">Chitalka is on</span>
+      </div>
+      <button id="powerToggle" class="switch" type="button" role="switch" aria-checked="true" aria-label="Enable Chitalka">
+        <span class="sr-only">Enable or disable Chitalka</span>
+      </button>
+    </div>
+
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Modes">
       <button class="tab is-active" id="tab-read" type="button" role="tab" aria-selected="true" aria-controls="panel-read" data-tab="read">Read</button>
       <button class="tab" id="tab-translate" type="button" role="tab" aria-selected="false" aria-controls="panel-translate" data-tab="translate" tabindex="-1">Translate</button>
       <button class="tab" id="tab-ocr" type="button" role="tab" aria-selected="false" aria-controls="panel-ocr" data-tab="ocr" tabindex="-1">OCR</button>
     </nav>
 
-    <main class="panels">
+    <main class="panels" id="panels">
       <section class="panel is-active" id="panel-read" role="tabpanel" aria-labelledby="tab-read">
         <div class="card">
           <div class="field-head">
@@ -154,7 +164,7 @@
 
     <footer class="footer">
       <span class="footer-status" id="status">Loading voices…</span>
-      <span class="version">v1.6.0</span>
+      <span class="version">v1.7.0</span>
     </footer>
   </div>
 

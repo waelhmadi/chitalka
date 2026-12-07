@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Chitalka",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Russian TTS: reads text aloud, translates RU↔EN/ZH, recognizes screen text (OCR), and opens PDFs with selectable text.",
   "minimum_chrome_version": "116",
   "permissions": ["storage", "activeTab", "offscreen", "tabs"],

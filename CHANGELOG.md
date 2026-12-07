@@ -1,5 +1,18 @@
 # CHANGELOG — Chitalka
 
+## 1.7.0 — master on/off switch
+
+- Added a power switch to the popup above the tabs. It is stored as `enabled`
+  in `chrome.storage.sync` (default `true`).
+- When off:
+  - the content script shows no pill or card, ignores selections and Alt+O,
+    closes an open OCR overlay, and stops speech;
+  - `background.js` refuses OCR, cropping, quick actions, and translation;
+  - the popup dims its tabs and panels and makes them `inert`, leaving only the
+    power switch and theme button usable.
+- Turning it back on takes effect immediately in open tabs — no page refresh.
+- Version bumped to 1.7.0.
+
 ## 1.6.0 — Russian → Chinese (Simplified)
 
 - Added a **Russian to** target picker on the Translate tab: **English** or

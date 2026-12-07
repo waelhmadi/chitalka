@@ -144,6 +144,9 @@ async function recognize(imageDataUrl) {
 }
 
 async function handleCrop(message) {
+  if (!(await isEnabled())) {
+    throw new Error('Chitalka is turned off. Turn it on in the popup.');
+  }
   const rect = message.rect || {};
   if (!(Number(rect.w) > 0 && Number(rect.h) > 0)) {
     throw new Error('No area selected.');
@@ -159,6 +162,15 @@ async function handleCrop(message) {
 }
 
 /* ───────────────────────── translation ───────────────────────── */
+
+async function isEnabled() {
+  try {
+    const settings = await chrome.storage.sync.get({ enabled: true });
+    return settings.enabled !== false;
+  } catch (err) {
+    return true;
+  }
+}
 
 function normalizeTarget(value) {
   const target = String(value || '').toLowerCase();
@@ -180,6 +192,9 @@ async function resolveTarget(text, requestedTarget) {
 }
 
 async function translateText(text, requestedTarget) {
+  if (!(await isEnabled())) {
+    throw new Error('Chitalka is turned off. Turn it on in the popup.');
+  }
   const source = String(text || '').trim();
   if (!source) throw new Error('There is no text to translate.');
   if (source.length > MAX_TRANSLATE_CHARS) {
@@ -262,6 +277,7 @@ function clearBadge() {
 }
 
 async function startOcrFlow() {
+  if (!(await isEnabled())) return { ok: true, disabled: true };
   const tab = await getActiveTab();
   // Our own PDF viewer is a chrome-extension:// page: tabs.sendMessage()
   // cannot reach it, so OCR there goes through runtime.sendMessage().
@@ -297,6 +313,7 @@ async function startOcrFlow() {
 
 // Alt+O: if text is selected, translate it inline; otherwise start OCR.
 async function startQuickAction() {
+  if (!(await isEnabled())) return { ok: true, disabled: true };
   const tab = await getActiveTab();
   const ownViewer =
     typeof tab.url === 'string' && tab.url.startsWith(chrome.runtime.getURL('pdf.html'));

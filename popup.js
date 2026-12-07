@@ -43,6 +43,7 @@ let theme = 'dark';
 let target = 'ru';
 let manualTarget = false;
 let ruTarget = 'en';          // 'en' | 'zh-CN'
+let enabled = true;           // master switch, chrome.storage.sync
 let speakSeq = 0;
 
 /* ───────────────────────── storage helpers ───────────────────────── */
@@ -236,6 +237,28 @@ function applyTheme(next, persist) {
 
 $('themeBtn').addEventListener('click', () => {
   applyTheme(theme === 'dark' ? 'light' : 'dark', true);
+});
+
+/* ───────────────────────── master switch ───────────────────────── */
+
+function applyEnabled(next, persist) {
+  enabled = next !== false;
+
+  $('powerToggle').setAttribute('aria-checked', String(enabled));
+  $('powerToggle').setAttribute('aria-label', enabled ? 'Disable Chitalka' : 'Enable Chitalka');
+  $('powerText').textContent = enabled ? 'Chitalka is on' : 'Chitalka is off';
+  document.body.classList.toggle('is-off', !enabled);
+
+  // `inert` blocks clicks, keyboard focus, and form controls in the panels.
+  $('tabs').inert = !enabled;
+  $('panels').inert = !enabled;
+
+  if (!enabled) stopSpeaking();
+  if (persist) syncSet({ enabled });
+}
+
+$('powerToggle').addEventListener('click', () => {
+  applyEnabled(!enabled, true);
 });
 
 /* ───────────────────────── tabs ───────────────────────── */
@@ -813,6 +836,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
         updateChip();
       }
     }
+    if (changes.enabled) applyEnabled(changes.enabled.newValue !== false, false);
   }
 
   if (area === 'local' && changes.lastOcr && document.activeElement !== ocrText) {
@@ -828,12 +852,19 @@ window.addEventListener('unload', stopSpeaking);
 /* ───────────────────────── init ───────────────────────── */
 
 (async function init() {
-  const sync = await syncGet({ rate: 1, theme: 'dark', preferredVoice: '', ruTarget: 'en' });
+  const sync = await syncGet({
+    rate: 1,
+    theme: 'dark',
+    preferredVoice: '',
+    ruTarget: 'en',
+    enabled: true,
+  });
   setRate(sync.rate);
   applyTheme(sync.theme, false);
   preferredVoice = typeof sync.preferredVoice === 'string' ? sync.preferredVoice : '';
   ruTarget = sync.ruTarget === 'zh-CN' ? 'zh-CN' : 'en';
   renderRuTargetButtons();
+  applyEnabled(sync.enabled !== false, false);
 
   const local = await localGet({
     lastSource: '',
